@@ -49,9 +49,9 @@ Referral has 558 customers against Paid Search's 886 and still holds more revenu
 | Partner | 22.4% | 19.0% |
 | Referral | 17.6% | 15.8% |
 
-This is the most useful split in the whole analysis. Look at the second column — once customers get past three months, every channel holds them about equally well (15.8% to 23.1%).
+The later-churn percentages use the full channel population, not only customers surviving 90 days. They cannot be interpreted as conditional retention rates. Comparable follow-up windows are also needed.
 
-So Paid Search doesn't have a product problem. It has a first-90-days problem. Those need completely different fixes: one is targeting and onboarding, the other is the product itself.
+The observed early churn suggests investigating targeting, onboarding and product fit. These descriptive comparisons do not isolate the cause.
 
 **Failed payments are 18% of everyone who left — $81,462 a month.**
 
@@ -62,7 +62,7 @@ So Paid Search doesn't have a product problem. It has a first-90-days problem. T
 | Payment failed | 388 | 4.5 | $81,462 |
 | Downgraded to free | 290 | 4.6 | $67,460 |
 
-Payment failure isn't really churn. Nobody in that group decided to leave — a card expired or a payment bounced. It's the cheapest thing on this list to fix and needs no product work, just reminder emails and a prompt to update the card.
+Payment failure is a form of involuntary churn. Payment retries and card-update reminders are possible interventions; their cost and recovery rate need testing. The revenue associated with this group is not a guaranteed recovery opportunity.
 
 Also worth noticing: every reason has almost the same average tenure, 4.5 to 4.8 months. People leave for different reasons but at roughly the same point. That lines up with the 90-day finding.
 
@@ -90,7 +90,7 @@ So maybe it isn't the channel at all. I checked by looking at churn by channel *
 | 201-1000 | 41.2% | 21.2% | 20 points |
 | 1000+ | 51.0% | 19.2% | 32 points |
 
-The gap holds in every band. So it is the channel, not just the kind of company it brings in.
+The gap persists within company-size bands. Company size alone does not explain the association, but other confounders remain.
 
 One exception worth being straight about: in the 201-1000 band, Outbound Sales (53.1%) is worse than Paid Search (41.2%). Paid Search is worst or near-worst everywhere, but not literally worst in every single band.
 
@@ -98,13 +98,13 @@ One exception worth being straight about: in the 201-1000 band, Outbound Sales (
 
 ## What I'd suggest
 
-**Move money out of Paid Search into Partner and Referral.** Both are worth around 55% more per customer and both are smaller than Paid Search — 442 and 558 against 886. The better channels are also the ones we're doing least with, which usually means there's room.
+**Test channel allocation before moving budget.** Partner and Referral have higher estimated customer value in this analysis, but acquisition cost, scalability and comparable cohort maturity are needed to assess returns.
 
 **Get the cost per customer first though.** I have revenue and how long people stay, but not what we pay to get them. If Paid Search costs a third of what Referral costs, the gap might still work out. I don't think it will, but that's a guess and someone should check before moving a budget.
 
-**Fix the failed payments either way.** $81,462 a month, no product changes needed, nothing to do with the channel decision.
+**Evaluate payment recovery.** The reported revenue associated with payment-failure churn is $81,462 in monthly subscription value; test what proportion is recoverable.
 
-**Whatever happens to the budget, work on the first 90 days.** Once people get past three months they behave the same regardless of where they came from. That's where the leak is.
+**Investigate the first 90 days.** Compare equally mature cohorts and calculate conditional retention before deciding where to intervene.
 
 ---
 
