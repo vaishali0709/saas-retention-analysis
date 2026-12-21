@@ -1,187 +1,60 @@
-# Subscription Retention Analysis
+# SaaS retention by acquisition channel
 
-We spend money on six marketing channels. Which ones are actually worth it?
+Paid Search brought in 886 customers, the second largest group in the data. By the end of 2024, 602 of them had left. I wanted to see how much of that gap remained when I compared companies of similar sizes.
 
-Counting signups doesn't answer that. A channel can bring in plenty of customers who all leave after three months and still look fine in a signup report. What matters is what happens after they join.
+[MySQL analysis](retention_analysis.sql) · [Customers](data/customers.csv) · [Subscriptions](data/subscriptions.csv)
 
-4,200 customers, 4,545 subscription records, January 2022 to December 2024. SQL only, MySQL 8.
+## Who was still paying on 31 December 2024?
 
----
+I counted each customer once. A customer who closed one subscription and opened another during an upgrade could still be active. Counting every closed subscription as a lost customer would overstate churn.
 
-## What I found
+| Channel | Customers | Left | Active | Share who left |
+|---|---:|---:|---:|---:|
+| Paid Search | 886 | 602 | 284 | 67.9% |
+| Outbound Sales | 706 | 437 | 269 | 61.9% |
+| Organic Search | 1,027 | 516 | 511 | 50.2% |
+| Content | 581 | 259 | 322 | 44.6% |
+| Partner | 442 | 183 | 259 | 41.4% |
+| Referral | 558 | 186 | 372 | 33.3% |
+| **Total** | **4,200** | **2,183** | **2,017** | **52.0%** |
 
-**Paid Search brings in the second most customers and the least value.**
+Referral brought in 328 fewer customers than Paid Search and still had 88 more active customers at the cutoff. The gap also appeared within each of the five company-size bands. Among companies with 1–10 employees, 79.9% of Paid Search customers had left compared with 42.2% of referrals.
 
-| Channel | Customers | Left | Avg months stayed | Worth per customer |
-|---|---|---|---|---|
-| Partner | 442 | 41.4% | 5.4 | $1,494 |
-| Referral | 558 | 33.3% | 5.8 | $1,490 |
-| Organic Search | 1,027 | 50.2% | 4.9 | $1,384 |
-| Content | 581 | 44.6% | 5.2 | $1,280 |
-| Outbound Sales | 706 | 61.9% | 4.7 | $1,252 |
-| **Paid Search** | **886** | **67.9%** | **3.6** | **$951** |
+Customers who joined in December had less time to leave than those who joined in January. The table combines those different lengths of follow-up. I wanted a second comparison that gave everyone the same time to churn.
 
-A Paid Search customer is worth about 64 paise for every rupee a Partner customer is worth. The monthly payment is almost identical across channels — $246 to $281. The whole gap is how long people stay.
+## What changes with a 90-day window?
 
-Partner and Referral come out $4 apart, which is nothing. I'd treat them as joint best rather than saying one beats the other.
-
-**Paid Search loses more revenue than it keeps.**
-
-| Channel | Monthly revenue kept | Lost to churn | % lost |
-|---|---|---|---|
-| Paid Search | $95,066 | **$138,898** | 59.4% |
-| Organic Search | $171,339 | $117,534 | 40.7% |
-| Outbound Sales | $79,081 | $107,413 | 57.6% |
-| Content | $92,778 | $50,391 | 35.2% |
-| Referral | $105,178 | $38,164 | 26.6% |
-| Partner | $84,641 | $37,017 | 30.4% |
-
-Referral has 558 customers against Paid Search's 886 and still holds more revenue — $105,178 against $95,066. Fewer customers, more money.
-
-**Half of Paid Search customers are gone within 90 days.**
-
-| Channel | Left within 90 days | Left later |
-|---|---|---|
-| Paid Search | 49.5% | 18.4% |
-| Outbound Sales | 38.8% | 23.1% |
-| Organic Search | 30.8% | 19.5% |
-| Content | 26.2% | 18.4% |
-| Partner | 22.4% | 19.0% |
-| Referral | 17.6% | 15.8% |
-
-The later-churn percentages use the full channel population, not only customers surviving 90 days. They cannot be interpreted as conditional retention rates. Comparable follow-up windows are also needed.
-
-The observed early churn suggests investigating targeting, onboarding and product fit. These descriptive comparisons do not isolate the cause.
-
-**Failed payments are 18% of everyone who left — $81,462 a month.**
-
-| Reason | Customers | Avg months stayed | Monthly revenue lost |
-|---|---|---|---|
-| Cancelled | 1,047 | 4.8 | $237,603 |
-| Went to a competitor | 458 | 4.6 | $102,892 |
-| Payment failed | 388 | 4.5 | $81,462 |
-| Downgraded to free | 290 | 4.6 | $67,460 |
-
-Payment failure is a form of involuntary churn. Payment retries and card-update reminders are possible interventions; their cost and recovery rate need testing. The revenue associated with this group is not a guaranteed recovery opportunity.
-
-Also worth noticing: every reason has almost the same average tenure, 4.5 to 4.8 months. People leave for different reasons but at roughly the same point. That lines up with the 90-day finding.
-
----
-
-## Is it really the channel?
-
-Paid Search brings in more small companies, and small companies leave more everywhere:
-
-| Company size | Customers | Left | Avg monthly payment |
-|---|---|---|---|
-| 1-10 | 1,411 | 64.6% | $133 |
-| 11-50 | 1,229 | 53.5% | $227 |
-| 51-200 | 858 | 43.4% | $357 |
-| 201-1000 | 469 | 36.0% | $467 |
-| 1000+ | 233 | 31.3% | $541 |
-
-So maybe it isn't the channel at all. I checked by looking at churn by channel *inside* each size band:
-
-| Size | Paid Search | Referral | Gap |
-|---|---|---|---|
-| 1-10 | 79.9% | 42.2% | 38 points |
-| 11-50 | 71.7% | 34.8% | 37 points |
-| 51-200 | 60.5% | 26.5% | 34 points |
-| 201-1000 | 41.2% | 21.2% | 20 points |
-| 1000+ | 51.0% | 19.2% | 32 points |
-
-The gap persists within company-size bands. Company size alone does not explain the association, but other confounders remain.
-
-One exception worth being straight about: in the 201-1000 band, Outbound Sales (53.1%) is worse than Paid Search (41.2%). Paid Search is worst or near-worst everywhere, but not literally worst in every single band.
-
----
-
-## What I'd suggest
-
-**Test channel allocation before moving budget.** Partner and Referral have higher estimated customer value in this analysis, but acquisition cost, scalability and comparable cohort maturity are needed to assess returns.
-
-**Get the cost per customer first though.** I have revenue and how long people stay, but not what we pay to get them. If Paid Search costs a third of what Referral costs, the gap might still work out. I don't think it will, but that's a guess and someone should check before moving a budget.
-
-**Evaluate payment recovery.** The reported revenue associated with payment-failure churn is $81,462 in monthly subscription value; test what proportion is recoverable.
-
-**Investigate the first 90 days.** Compare equally mature cohorts and calculate conditional retention before deciding where to intervene.
-
----
-
-## How to run it
-
-Needs MySQL 8.0 or later.
-
-**1. Build the tables.** Run section 0 of `retention_analysis.sql`.
-
-**2. Import `customers.csv`** into the `customers` table. Right-click the table in Workbench, Table Data Import Wizard, choose "use existing table".
-
-**3. Import `subscriptions.csv` the two-step way.** Section 1a of the SQL walks through it.
-
-This part needs care. Blank cells in a CSV don't arrive as empty values — the wizard puts empty text in. A DATE column won't take empty text, so it skips those rows and says nothing. On this data that quietly loses 2,017 subscriptions, every customer who is still paying, and the table comes in at 2,528 instead of 4,545.
-
-So `subscriptions.csv` goes into a temporary all-text table first, then across with `NULLIF` turning the empty text into proper empty values. Section 1a has the code.
-
-**4. Check before going further:**
+Section 9 uses whole months of tenure. Its `<= 3` condition can include a customer who stayed almost four months. For an exact 90-day check I limited the comparison to customers with at least 90 days of follow-up available.
 
 ```sql
-SELECT
-    (SELECT COUNT(*) FROM customers)                            AS customers,
-    (SELECT COUNT(*) FROM subscriptions)                        AS subscriptions,
-    (SELECT COUNT(*) FROM subscriptions WHERE ended_on IS NULL) AS still_paying,
-    (SELECT COUNT(*) FROM customers WHERE country IS NULL)      AS missing_country;
+SELECT acquisition_channel,
+       COUNT(*) AS eligible,
+       SUM(CASE WHEN DATEDIFF(churn_date, signup_date) BETWEEN 0 AND 90
+                THEN 1 ELSE 0 END) AS left_by_day_90
+FROM customer_lifetime
+WHERE signup_date <= DATE_SUB('2024-12-31', INTERVAL 90 DAY)
+  AND acquisition_channel IN ('Paid Search', 'Referral')
+GROUP BY acquisition_channel;
 ```
 
-Should give **4200, 4545, 2017, 37**. If subscriptions came in at 2,528, step 3 didn't happen.
+| Channel | Eligible | Left by day 90 | Share |
+|---|---:|---:|---:|
+| Paid Search | 791 | 298 | 37.7% |
+| Referral | 508 | 59 | 11.6% |
 
-**5. Run sections 1 to 12.**
+I'd look at the first few weeks of onboarding for these two groups. To decide how much to spend on either channel I'd also need acquisition costs and margins.
 
-```
-.
-├── README.md
-├── retention_analysis.sql
-├── ANALYSIS_WALKTHROUGH.md
-└── data/
-    ├── customers.csv
-    └── subscriptions.csv
-```
+## What I checked in the source
 
----
+- The 4,545 subscription rows contain 4,542 distinct subscription IDs. The customer-level view groups rows by customer. Sums over the raw subscriptions can still count repeats.
+- The view calls one field `latest_mrr`, but it takes the highest monthly charge on record. A downgrade can make that different from the last charge. I wouldn't use it to report current revenue.
+- The estimated value in section 10 multiplies averages and uses tenure among customers who left. A better next step would be to sum actual charges for each customer's first year using equally mature cohorts.
 
-## About the data
+## Run the queries
 
-Two tables covering three years. `customers` has one row per customer with their signup date, country, industry, company size and the channel they came through. `subscriptions` has one row per subscription — a customer can have several, because upgrading closes one row and opens another.
+Use MySQL 8 in a dedicated workspace. Section 0 of [retention_analysis.sql](retention_analysis.sql) recreates tables in `saas_retention` and drops prior copies.
 
-Two things in here are worth knowing before running anything: there are three repeated subscription rows, and 37 customers have no country recorded. Section 1 finds both.
-
----
-
-## Notes on how it's built
-
-**The checks come first.** Repeated rows, missing values, impossible dates, subscriptions with no customer. If any of those are wrong, everything below is wrong.
-
-**One view does the awkward part.** Customers can have several subscription rows because upgrading closes one and opens another. Getting that down to one row per customer is fiddly, and getting it wrong breaks everything after it. So it's written once in a view.
-
-**Upgrades aren't leaving.** A subscription row with an end date looks like someone left, until you notice the reason says "Upgraded". Counting those as churn would have punished the channels doing best.
-
-**Everything is measured up to 2024-12-31, not today.** That's the last date in the data. Using the actual current date would keep counting months for anyone still active, long after the data stopped — which would make people look like they'd stayed years when there's no data to say so.
-
-**Groups that are too new are left blank, not zero.** A group that joined last month can't have a 3-month number. Blank says we don't know yet; 0% would say they all left.
-
-**Groups under 30 people are dropped.** In a group of 12, one person leaving moves the rate 8 points.
-
----
-
-## What I'd improve
-
-**Month-1 retention jumps around** — 100%, 81%, 100%, 93%. That's not a real pattern. `TIMESTAMPDIFF` counts whole months, so someone who joined on the 4th and left on the 4th of the next month counts as 1, but someone who joined on the 20th and left 30 days later counts as 0. Measuring in days would be steadier.
-
-**Worth per customer multiplies two averages.** `avg payment × avg months` isn't the same as working it out per person and then averaging. If the people paying most aren't the ones staying longest, that assumption matters. I used the simple version because it's the standard SaaS one, but it's an estimate.
-
-**Only churned customers count towards average months.** Someone still here hasn't finished. Counting their time so far as if that's the end understates everyone still around.
-
----
-
-## Tech
-
-MySQL 8.0 — CTEs, window functions (`RANK`, `SUM OVER`, `MAX OVER`), views, `TIMESTAMPDIFF`, `DATE_FORMAT`, `NULLIF`, `FIELD`, indexes.
+1. Run section 0 and import `data/customers.csv` into `customers`.
+2. In section 1a, create `subscriptions_raw` and pause to import `data/subscriptions.csv` into it. The remaining statements convert blank end dates to SQL nulls.
+3. Check for 4,200 customers, 4,545 subscriptions, 2,017 blank end dates and 37 missing countries.
+4. Run sections 1–12 in order. Section 4 creates the view used in the 90-day query above.
